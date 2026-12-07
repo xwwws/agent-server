@@ -1,0 +1,20 @@
+# Git
+.git
+.gitignore
+
+# Python 缓存
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+.workbuddy
+
+# 虚拟环境 (不要打包本地环境)
+.venv
+venv
+env
+
+# IDE 配置
+.idea
+.vscode
