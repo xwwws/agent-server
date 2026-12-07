@@ -2,8 +2,10 @@
 .workbuddy/
 .obsidian/
 
-# Python 虚拟环境
+# Python 虚拟环境与缓存
 .venv/
+__pycache__/
+*.pyc
 
 # macOS 系统文件
 .DS_Store
@@ -13,3 +15,7 @@
 .idea
 .vscode
 *.local.*
+
+# 镜像导出文件
+*.tar
+*.tar.gz

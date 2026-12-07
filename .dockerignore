@@ -8,19 +8,27 @@ __pycache__
 *.pyo
 *.pyd
 .Python
-.workbuddy
 
-# 虚拟环境 (不要打包本地环境)
+# 虚拟环境（不要打包本地环境）
 .venv
 venv
 env
 
-# IDE 配置
+# IDE 与本地工具
 .idea
 .vscode
+.workbuddy
 
-# 镜像产物与本地配置
+# 镜像产物
 *.tar
 *.tar.gz
+
+# 本地配置与密钥
 .env
+.env.*
 .DS_Store
+
+# 部署脚本与编排文件（不需要进镜像）
+upload.local.sh
+docker-compose.yml
+README.md
