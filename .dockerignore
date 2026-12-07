@@ -32,3 +32,4 @@ env
 upload.local.sh
 docker-compose.yml
 README.md
+nginx/
