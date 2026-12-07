@@ -18,3 +18,9 @@ env
 # IDE 配置
 .idea
 .vscode
+
+# 镜像产物与本地配置
+*.tar
+*.tar.gz
+.env
+.DS_Store
