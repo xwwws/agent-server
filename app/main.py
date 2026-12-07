@@ -6,11 +6,10 @@
 
 from typing import Any
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, APIRouter
 
 # 创建应用实例，title 会显示在自动生成的 Swagger 文档（/docs）中
 app = FastAPI(title="AI Agent Server", version="0.1.0")
-
 
 @app.get("/")
 async def root() -> dict[str, str]:
@@ -40,3 +39,4 @@ async def echo(request: Request) -> dict[str, Any]:
         "headers": dict(request.headers),
         "body": body,
     }
+
