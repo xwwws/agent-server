@@ -4,8 +4,10 @@
 
 # Python 虚拟环境与缓存
 .venv/
+venv/
 __pycache__/
 *.pyc
+.trae
 
 # macOS 系统文件
 .DS_Store
