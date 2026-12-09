@@ -1,4 +1,4 @@
-
+name: agent-compose
 services:
   postgres:
     image: postgres:17
@@ -11,7 +11,7 @@ services:
     ports:
       - "${POSTGRES_PORT}:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - /agent-docker/volumes/postgres:/var/lib/postgresql/data
     networks:
       - backend
 
@@ -23,7 +23,7 @@ services:
     ports:
       - "${REDIS_PORT}:6379"
     volumes:
-      - redis_data:/data
+      - /agent-docker/volumes/redis:/data
     networks:
       - backend
 
@@ -53,9 +53,6 @@ services:
     networks:
       - backend
 
-volumes:
-  postgres_data:
-  redis_data:
 
 networks:
   backend:
