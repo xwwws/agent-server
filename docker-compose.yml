@@ -28,14 +28,6 @@ services:
 
 
 
-  agent-server:
-    image: agent-server:latest
-    container_name: agent-server
-    restart: unless-stopped
-    ports:
-      - "8000:8000"
-    networks:
-      - backend
 
   nginx:
     image: nginx:1.27-alpine
@@ -49,6 +41,27 @@ services:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
     depends_on:
       - agent-server
+    networks:
+      - backend
+
+
+  agent-server:
+    image: agent-server:latest
+    container_name: agent-server
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    networks:
+      - backend
+
+
+
+  agent-web:
+    image: agent-web:latest
+    container_name: agent-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
     networks:
       - backend
 
