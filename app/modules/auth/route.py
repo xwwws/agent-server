@@ -1,12 +1,11 @@
 from fastapi import APIRouter
-from pydantic import BaseModel
+
+from .schema import LoginRequest
+from .service import handleLogin
 
 router = APIRouter(prefix="/auth", tags=["认证"])
 
-class LoginRequest(BaseModel):
-    username: str
-    password: str
+
 @router.post("/login", summary="登录")
-def login(request: LoginRequest):
-    print(request)
-    return {"message": "登录"}
+async def login(userForm: LoginRequest):
+    return await handleLogin(userForm)
