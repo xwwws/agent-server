@@ -1,4 +1,12 @@
-from pydantic import BaseModel, EmailStr
-class LoginRequest(BaseModel):
+from pydantic import BaseModel, EmailStr, ConfigDict
+import uuid
+from datetime import datetime
+
+class UserResponse(BaseModel):
+    id: uuid.UUID
     email: EmailStr
-    password: str = "000000"
+    status: int
+    created_at: datetime
+    model_config=ConfigDict(
+        from_attributes=True
+    )

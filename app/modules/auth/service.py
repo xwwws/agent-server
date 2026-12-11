@@ -1,25 +1,10 @@
-import random
-from .schema import LoginRequest
-"""
-判断用户是否为新用户
-"""
-async def _isNewUser():
-    return random.choice([True, False])
-
-
+from sqlalchemy.orm import Session
+from app.db.user_db_model import UserDB
 
 """
-注册服务
+获取所有用户服务
 """
-async def _register():
-    return {"message": "注册"}
 
-"""
-登录服务
-"""
-async def handleLogin(userForm: LoginRequest):
-    if await _isNewUser():
-        return await _register()
-    print(userForm)
-    return {"message": "登录"}
-    
+def handleGetUsers(db: Session):
+    users = db.query(UserDB).all()
+    return users

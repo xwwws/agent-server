@@ -1,11 +1,14 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+from app.core.database import get_db_session
 
-from .schema import LoginRequest
-from .service import handleLogin
+from .service import handleGetUsers
+from .schema import UserResponse
 
 router = APIRouter(prefix="/auth", tags=["认证"])
 
 
-@router.post("/login", summary="登录")
-async def login(userForm: LoginRequest):
-    return await handleLogin(userForm)
+
+@router.get('/getUsers', summary="获取所有用户", response_model=list[UserResponse])
+async def get_users(db: Session = Depends(get_db_session)):
+    return handleGetUsers(db)        
