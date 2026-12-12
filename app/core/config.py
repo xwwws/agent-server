@@ -2,16 +2,17 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Config(BaseSettings):
-    DB_HOST: str = ''
-    DB_PORT: int = 0
-    DB_USER: str = ''
-    DB_PASSWORD: str = ''
-    DB_NAME: str = ''
+    # 不写默认值：缺配置时进程直接起不来，别等接口调用才炸
+    DB_HOST: str
+    DB_PORT: int
+    DB_USER: str
+    DB_PASSWORD: str
+    DB_NAME: str
 
-    REDIS_HOST: str = ''
-    REDIS_PORT: int = 0
-    REDIS_PASSWORD: str = ''
-    REDIS_DB: int = 0
+    REDIS_HOST: str
+    REDIS_PORT: int
+    REDIS_PASSWORD: str
+    REDIS_DB: int
 
 
     model_config = SettingsConfigDict(

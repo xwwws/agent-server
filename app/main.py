@@ -19,11 +19,10 @@ from app.db.user_db_model import UserDB
 async def lifespan(app: FastAPI):
     # 应用启动
     await init_redis()
-
     yield
     # 应用关闭
     await close_redis()
-app = FastAPI()
+app = FastAPI(lifespan = lifespan)
 
 #  初始化database
 BaseDB.metadata.create_all(bind=engine)
