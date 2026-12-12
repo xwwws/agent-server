@@ -9,7 +9,7 @@ __pycache__
 *.pyd
 .Python
 
-# 虚拟环境（不要打包本地环境）
+# 虚拟环境(不要打包本地环境)
 .venv
 venv
 env
@@ -28,7 +28,7 @@ env
 .env.*
 .DS_Store
 
-# 部署脚本与编排文件（不需要进镜像）
+# 部署脚本与编排文件(不需要进镜像)
 upload.local.sh
 docker-compose.yml
 README.md
