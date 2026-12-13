@@ -16,8 +16,8 @@ class UserResponse(BaseModel):
 
 class LoginRequest(BaseModel):
     email: EmailStr = Field(description="用户邮箱")
-    smsCode: str = Field(min_length=6, max_length=6, description="短信验证码")
+    otpCode: str = Field(min_length=6, max_length=6, description="短信验证码")
 
 
-class SmsCodeRequest(BaseModel):
+class OTPCodeRequest(BaseModel):
     email: EmailStr = Field(description="用户邮箱")

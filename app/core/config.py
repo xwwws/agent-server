@@ -16,6 +16,7 @@ class Config(BaseSettings):
 
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str
+    JWT_EXPORES_DAYS: int
 
 
     model_config = SettingsConfigDict(

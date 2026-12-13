@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from .service import (
     handleGetUsers, 
-    generateSmsCode,
+    sendOTPCode,
     handleLogin,
     handleGetUsersByEmail,
     handleDeleteUserTruth,
@@ -14,7 +14,7 @@ from .service import (
 from .schema import (
     UserResponse,
     LoginRequest,
-    SmsCodeRequest
+    OTPCodeRequest
 )
 from typing import Annotated
 router = APIRouter(prefix="/auth", tags=["认证"])
@@ -42,16 +42,16 @@ async def login(
     request: LoginRequest,
     db: Session = Depends(get_db)
 ):
-    return handleLogin(db, request)
+    return await handleLogin(db, request)
 
 
 
 
-@router.get("/sendSmsCode", summary="发送短信验证码")
-async def send_sms_code(
-    request: Annotated[SmsCodeRequest, Query()],
+@router.get("/sendOTPCode", summary="发送短信验证码")
+async def send_otp_code(
+    request: Annotated[OTPCodeRequest, Query()],
 ):
-    return generateSmsCode()
+    return await sendOTPCode(request.email)
 
 
 @router.delete('/delUserTruth', summary="删除用户(物理删除)")
