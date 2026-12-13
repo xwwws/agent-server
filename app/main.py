@@ -32,8 +32,8 @@ BaseDB.metadata.create_all(bind=engine)
 
 
 # 注册路由
-app.include_router(redis_router)
 app.include_router(auth_router)
+app.include_router(redis_router)
 app.include_router(testout_router)
 
 

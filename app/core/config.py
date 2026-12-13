@@ -14,6 +14,9 @@ class Config(BaseSettings):
     REDIS_PASSWORD: str
     REDIS_DB: int
 
+    JWT_SECRET_KEY: str
+    JWT_ALGORITHM: str
+
 
     model_config = SettingsConfigDict(
         env_file = ".env",
