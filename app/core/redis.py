@@ -199,3 +199,100 @@ class RedisHelper:
     async def zscore(key: str, member: str):
         """取成员 score，不存在返回 None。"""
         return await redis_client.zscore(key, member)
+
+    # ---------- List：消息队列 / 最新列表 ----------
+
+    @staticmethod
+    async def lpush(key: str, *values: object, expire: int | None = None) -> int:
+        """从左侧推入元素（后进先出），返回列表长度；expire 单位为秒。"""
+        if not values:
+            return await redis_client.llen(key)
+        result = await redis_client.lpush(key, *[_encode(value) for value in values])
+        if expire is not None:
+            await redis_client.expire(key, expire)
+        return result
+
+    @staticmethod
+    async def rpush(key: str, *values: object, expire: int | None = None) -> int:
+        """从右侧推入元素（先进先出），返回列表长度；expire 单位为秒。"""
+        if not values:
+            return await redis_client.llen(key)
+        result = await redis_client.rpush(key, *[_encode(value) for value in values])
+        if expire is not None:
+            await redis_client.expire(key, expire)
+        return result
+
+    @staticmethod
+    async def lpop(key: str, count: int = 1):
+        """从左侧弹出。count=1 返回单个值，count>1 返回列表；空列表返回 None / []。"""
+        if count == 1:
+            data = await redis_client.lpop(key)
+            return _decode(data) if data is not None else None
+        data = await redis_client.lpop(key, count)
+        return [_decode(value) for value in data] if data else []
+
+    @staticmethod
+    async def rpop(key: str, count: int = 1):
+        """从右侧弹出。count=1 返回单个值，count>1 返回列表；空列表返回 None / []。"""
+        if count == 1:
+            data = await redis_client.rpop(key)
+            return _decode(data) if data is not None else None
+        data = await redis_client.rpop(key, count)
+        return [_decode(value) for value in data] if data else []
+
+    @staticmethod
+    async def lrange(key: str, start: int = 0, end: int = -1) -> list:
+        """取区间元素（含两端），值自动还原 JSON；列表不存在返回空列表。"""
+        return [_decode(value) for value in await redis_client.lrange(key, start, end)]
+
+    @staticmethod
+    async def llen(key: str) -> int:
+        """列表长度；key 不存在时返回 0。"""
+        return await redis_client.llen(key)
+
+    # ---------- Set：去重 / 标签 / 集合运算 ----------
+
+    @staticmethod
+    async def sadd(key: str, *members: object, expire: int | None = None) -> int:
+        """添加成员（自动去重），返回新增成员数；expire 单位为秒。"""
+        if not members:
+            return 0
+        result = await redis_client.sadd(key, *[_encode(member) for member in members])
+        if expire is not None:
+            await redis_client.expire(key, expire)
+        return result
+
+    @staticmethod
+    async def srem(key: str, *members: object) -> int:
+        """删除成员，返回实际删除数；无成员时返回 0。"""
+        if not members:
+            return 0
+        return await redis_client.srem(key, *[_encode(member) for member in members])
+
+    @staticmethod
+    async def smembers(key: str) -> list:
+        """取全部成员，值自动还原 JSON；集合不存在返回空列表。
+
+        返回 list 而不是 set：JSON 成员可能还原成 dict / list 等不可哈希对象，
+        放进 Python set 会报错。Redis 侧已保证成员不重复。
+        """
+        return [_decode(member) for member in await redis_client.smembers(key)]
+
+    @staticmethod
+    async def sismember(key: str, member: object) -> bool:
+        """判断成员是否存在。"""
+        return bool(await redis_client.sismember(key, _encode(member))) # type: ignore
+
+    @staticmethod
+    async def scard(key: str) -> int:
+        """成员数量；key 不存在时返回 0。"""
+        return await redis_client.scard(key)
+
+    @staticmethod
+    async def spop(key: str, count: int = 1):
+        """随机弹出。count=1 返回单个值，count>1 返回列表；空集合返回 None / []。"""
+        if count == 1:
+            data = await redis_client.spop(key, 1)
+            return _decode(data[0]) if data else None # type: ignore
+        data = await redis_client.spop(key, count)
+        return [_decode(member) for member in data] if data else []

@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from app.core.redis import close_redis, init_redis
 from app.modules.auth.route import router as auth_router
 from app.modules.redis_test.route import router as redis_router
+from app.modules.testout.route import router as testout_router
 
 from app.core.database import BaseDB, engine
 
@@ -33,3 +34,7 @@ BaseDB.metadata.create_all(bind=engine)
 # 注册路由
 app.include_router(redis_router)
 app.include_router(auth_router)
+app.include_router(testout_router)
+
+
+
