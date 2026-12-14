@@ -1,7 +1,7 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class Config(BaseSettings):
+class Configuration(BaseSettings):
     # 不写默认值：缺配置时进程直接起不来，别等接口调用才炸
     DB_HOST: str
     DB_PORT: int
@@ -18,6 +18,8 @@ class Config(BaseSettings):
     JWT_ALGORITHM: str
     JWT_EXPORES_DAYS: int
 
+    JWT_TOKEN_EXPORES_SEC: int
+
 
     model_config = SettingsConfigDict(
         env_file = ".env",
@@ -27,4 +29,4 @@ class Config(BaseSettings):
 
 
 
-config = Config()
+config = Configuration()

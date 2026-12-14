@@ -7,9 +7,12 @@ from app.core.config import config
 
 
 
-def create_jwt_access_token(userId:uuid.UUID):
+def createUserToken(userId:uuid.UUID):
+    """
+    生成用户token
+    """
     now = datetime.now(timezone.utc)
-    jti = uuid.uuid4
+    jti = uuid.uuid4()
     #  构建jwt载体
     payload = {
         # 载体内容
@@ -17,9 +20,9 @@ def create_jwt_access_token(userId:uuid.UUID):
         # jwt id
         "jti": str(jti),
         #  签发时间
-        "ita": int(now.timestamp()),
+        "ita": int(now.timestamp() * 1000),
         # 过期时间
-        "exp": int((now+ timedelta(days=config.JWT_EXPORES_DAYS)).timestamp())
+        "exp": int((now + timedelta(days=config.JWT_EXPORES_DAYS)).timestamp() * 1000)
     }
     token = jwt.encode(
         payload,
@@ -28,3 +31,11 @@ def create_jwt_access_token(userId:uuid.UUID):
     )
     print(token, jti)
     return (token, jti)
+
+def verifyUserToken(token: str):
+    payload = jwt.decode(
+        token,
+        config.JWT_SECRET_KEY,
+        config.JWT_ALGORITHM
+    )
+    return payload

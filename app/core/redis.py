@@ -18,7 +18,6 @@ redis_client = redis.Redis(
     health_check_interval=30,
 )
 
-
 async def init_redis():
     """检查 Redis 连接"""
     await redis_client.ping()

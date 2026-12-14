@@ -2,8 +2,9 @@ import random
 import string
 import uuid
 from sqlalchemy.orm import Session
+from app.core.config import config
 from app.core.redis import RedisHelper
-from app.core.security import create_jwt_access_token
+from app.core.security import createUserToken
 from app.db.user_db_model import UserDB
 from .schema import LoginRequest
 from pydantic import EmailStr
@@ -59,8 +60,16 @@ async def handleLogin(db: Session, request: LoginRequest):
         db.commit()
         db.refresh(user)
     # 生成JWT token
-    token, jti = create_jwt_access_token(user.id)
-    return {"token": 123, "user": user}
+    token, jti = createUserToken(user.id)
+    # redis 记录登录信息token
+    await RedisHelper.set(f"auth:userToken:{user.id}", token, config.JWT_TOKEN_EXPORES_SEC)
+    # 删除redis 验证码
+    await RedisHelper.remove(f"auth:email:{request.email}")
+    return {
+        "token": token,
+        "user": user,
+        "jti": jti
+    }
 
 
 # 删除用户(物理删除)
