@@ -7,7 +7,7 @@ from app.core.config import config
 
 
 
-def createUserToken(userId:uuid.UUID):
+def createUserToken(userId:str):
     """
     生成用户token
     """
