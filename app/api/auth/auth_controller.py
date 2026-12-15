@@ -2,14 +2,14 @@ import uuid
 from fastapi import APIRouter, Query
 from pydantic import EmailStr
 from app.api.deps import CurrentUser, DB_Dep
-from .service import (
+from .auth_service import (
     sendOTPCode,
     handleLogin,
     handleGetUsersByEmail,
     handleDeleteUserTruth,
     handleDeleteUserSoft,
 )
-from .schema import UserResponse, LoginRequest, OTPCodeRequest
+from .auth_dto import UserResponse, LoginRequest, OTPCodeRequest
 from typing import Annotated
 
 router = APIRouter(prefix="/auth", tags=["认证"])

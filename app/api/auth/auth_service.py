@@ -6,7 +6,7 @@ from app.core.config import config
 from app.core.redis import RedisHelper
 from app.core.security import createUserToken
 from app.db.user_db_model import User
-from .schema import LoginRequest
+from .auth_dto import LoginRequest
 from pydantic import EmailStr
 
 
