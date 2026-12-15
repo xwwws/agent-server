@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.config import config
 from app.core.redis import RedisHelper
 from app.core.security import createUserToken
+from app.common.exceptions import BusinessError
 from app.db.user_db import User
 from .auth_dto import LoginRequest
 from pydantic import EmailStr
@@ -12,33 +13,27 @@ from pydantic import EmailStr
 
 
 # 生成短信验证码
-def _generateOTP(lenth: int = 6):
+def _generateOTP(lenth: int = 6) -> str:
     # 生成6位随机验证码
     otpCode = f"{random.randint(0, 999999):06d}"
     return otpCode
 
 
-async def sendOTPCode(email: EmailStr):
+async def sendOTPCode(email: EmailStr) -> str:
     otpCode = _generateOTP()
     redisKey = f"auth:email:{email}"
     hasEmailKey = await RedisHelper.exists(redisKey)
     if hasEmailKey:
-        return {"msg": "请勿频发发送验证码"}
-    else:
-        await RedisHelper.set(redisKey, otpCode, 300)
-        return {
-            "message": "ok",
-            "data": {
-                "verificationCode": otpCode,
-            },
-        }
+        raise BusinessError("请勿频繁发送验证码", code=429)
+    await RedisHelper.set(redisKey, otpCode, 300)
+    return otpCode
 
 
 # 登录
 async def handleLogin(db: Session, request: LoginRequest):
     otpCode = await RedisHelper.get(f"auth:email:{request.email}")
     if otpCode != request.otpCode:
-        return {"msg": "验证码错误"}
+        raise BusinessError("验证码错误", code=400)
     if (user := handleGetUsersByEmail(db, request.email)) is None:
         user = User(
             email=request.email,
@@ -63,19 +58,19 @@ async def handleLogin(db: Session, request: LoginRequest):
 def handleDeleteUserTruth(db: Session, user_id: uuid.UUID):
     user = db.query(User).filter(User.id == user_id).first()
     if user is None:
-        return {"message": "用户不存在"}
+        raise BusinessError("用户不存在", code=404)
     db.delete(user)
     db.commit()
-    return {"message": "用户删除成功"}
+    return True
 
 # 软删除用户
 def handleDeleteUserSoft(db: Session, user_id: uuid.UUID):
     user = db.query(User).filter(User.id == user_id).first()
     if user is None:
-        return {"message": "用户不存在"}
+        raise BusinessError("用户不存在", code=404)
     user.status = 0
     db.commit()
-    return {"message": "用户软删除成功"}
+    return True
 
 
 # 根据邮箱获取用户

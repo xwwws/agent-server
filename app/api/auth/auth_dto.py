@@ -19,5 +19,12 @@ class LoginRequest(BaseModel):
     otpCode: str = Field(min_length=6, max_length=6, description="短信验证码")
 
 
+class LoginResponse(BaseModel):
+    token: str
+    jti: uuid.UUID
+    user: UserResponse
+
+
 class OTPCodeRequest(BaseModel):
     email: EmailStr = Field(description="用户邮箱")
+
