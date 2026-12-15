@@ -32,10 +32,10 @@ def createUserToken(userId:uuid.UUID):
     print(token, jti)
     return (token, jti)
 
-def verifyUserToken(token: str):
+def decode_access_token(token: str):
     payload = jwt.decode(
         token,
         config.JWT_SECRET_KEY,
         config.JWT_ALGORITHM
     )
-    return payload
+    return payload["sub"]

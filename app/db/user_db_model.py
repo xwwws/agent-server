@@ -5,7 +5,7 @@ from datetime import datetime
 
 
 
-class UserDB(BaseDB):
+class User(BaseDB):
     __tablename__ = "users"
 
     # 用户 ID

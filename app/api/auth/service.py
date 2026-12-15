@@ -5,22 +5,16 @@ from sqlalchemy.orm import Session
 from app.core.config import config
 from app.core.redis import RedisHelper
 from app.core.security import createUserToken
-from app.db.user_db_model import UserDB
+from app.db.user_db_model import User
 from .schema import LoginRequest
 from pydantic import EmailStr
 
-
-# 检查验证码是否匹配
-# 获取所有用户
-def handleGetUsers(db: Session):
-    users = db.query(UserDB).all()
-    return users
 
 
 # 根据邮箱获取用户
 def handleGetUsersByEmail(db: Session, email: EmailStr):
     # 根据id查询用户
-    user = db.query(UserDB).filter(UserDB.email == email).first()
+    user = db.query(User).filter(User.email == email).first()
     return user
 
 
@@ -53,7 +47,7 @@ async def handleLogin(db: Session, request: LoginRequest):
     if otpCode != request.otpCode:
         return {"msg": "验证码错误"}
     if (user := handleGetUsersByEmail(db, request.email)) is None:
-        user = UserDB(
+        user = User(
             email=request.email,
         )
         db.add(user)
@@ -74,7 +68,7 @@ async def handleLogin(db: Session, request: LoginRequest):
 
 # 删除用户(物理删除)
 def handleDeleteUserTruth(db: Session, user_id: uuid.UUID):
-    user = db.query(UserDB).filter(UserDB.id == user_id).first()
+    user = db.query(User).filter(User.id == user_id).first()
     if user is None:
         return {"message": "用户不存在"}
     db.delete(user)
@@ -83,7 +77,7 @@ def handleDeleteUserTruth(db: Session, user_id: uuid.UUID):
 
 
 def handleDeleteUserSoft(db: Session, user_id: uuid.UUID):
-    user = db.query(UserDB).filter(UserDB.id == user_id).first()
+    user = db.query(User).filter(User.id == user_id).first()
     if user is None:
         return {"message": "用户不存在"}
     user.status = 0
