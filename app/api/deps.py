@@ -9,7 +9,7 @@ from starlette import status
 
 from app.core.database import get_db
 from app.core.security import decode_access_token
-from app.db.user_db_model import User
+from app.db.user_db import User
 
 
 # oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")

@@ -6,7 +6,7 @@ from app.core.database import BaseDB, engine
 
 from contextlib import asynccontextmanager
 # 导入模型，让 SQLAlchemy 发现模型
-from app.db.user_db_model import User
+from app.db.user_db import User
 from app.api.router import api_router
 
 

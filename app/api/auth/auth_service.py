@@ -5,17 +5,10 @@ from sqlalchemy.orm import Session
 from app.core.config import config
 from app.core.redis import RedisHelper
 from app.core.security import createUserToken
-from app.db.user_db_model import User
+from app.db.user_db import User
 from .auth_dto import LoginRequest
 from pydantic import EmailStr
 
-
-
-# 根据邮箱获取用户
-def handleGetUsersByEmail(db: Session, email: EmailStr):
-    # 根据id查询用户
-    user = db.query(User).filter(User.email == email).first()
-    return user
 
 
 # 生成短信验证码
@@ -75,7 +68,7 @@ def handleDeleteUserTruth(db: Session, user_id: uuid.UUID):
     db.commit()
     return {"message": "用户删除成功"}
 
-
+# 软删除用户
 def handleDeleteUserSoft(db: Session, user_id: uuid.UUID):
     user = db.query(User).filter(User.id == user_id).first()
     if user is None:
@@ -83,3 +76,10 @@ def handleDeleteUserSoft(db: Session, user_id: uuid.UUID):
     user.status = 0
     db.commit()
     return {"message": "用户软删除成功"}
+
+
+# 根据邮箱获取用户
+def handleGetUsersByEmail(db: Session, email: EmailStr):
+    # 根据id查询用户
+    user = db.query(User).filter(User.email == email).first()
+    return user
