@@ -5,7 +5,7 @@ from app.api.message.message_repository import MessageRepository
 
 
 class MessageService:
-    def __init__(_this, db: Session) -> None:
+    def __init__(_this, db: Session, ) -> None:
         _this.db = db
         _this.conversationService = ConversationService(db)
         _this.messageRepository = MessageRepository(db)
@@ -18,3 +18,13 @@ class MessageService:
         return _this.messageRepository.insetMessage(
             conversationId=conversationId, content=content
         )
+    def getMessagesByConversationId(
+        _this,
+        userId: str,
+        conversationId: str,
+    ):
+        return _this.messageRepository.getMessagesByConversationId(
+            userId=userId,
+            conversationId=conversationId
+        )
+        

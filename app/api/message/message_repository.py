@@ -1,6 +1,7 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.entities import Message
+from app.db.entities import Message,Conversation
 
 
 class MessageRepository:
@@ -13,3 +14,19 @@ class MessageRepository:
         _this.db.commit()
         _this.db.refresh(message)
         return message
+
+    def getMessagesByConversationId(
+        _this,
+        userId: str,
+        conversationId: str,
+    ):
+        stmt = (
+            select(Message)
+            .join(Conversation, Conversation.id == Message.conversation_id)
+            .where(
+                Message.conversation_id == conversationId,
+                Conversation.user_id == userId
+            )
+        )
+        return _this.db.execute(stmt).scalars().all()
+        

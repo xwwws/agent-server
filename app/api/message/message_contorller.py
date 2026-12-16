@@ -9,7 +9,26 @@ from .message_service import MessageService
 router = APIRouter(prefix="/message", tags=["消息"])
 
 
-@router.post("")
+
+
+@router.get("", summary="获取会话所有消息" , response_model=ApiResponse[str])
+def getConversationMessages(
+    db: DB_Dep,
+    user: CurrentUser,
+    conversationId: Annotated[str, Query(description="会话Id")]
+):
+    return success(
+        MessageService(db)
+        .getMessagesByConversationId(
+            userId=user.id,
+            conversationId=conversationId
+        )
+    )
+
+
+
+
+@router.post("", summary="发送消息")
 def sendMessage(
     user: CurrentUser,
     db: DB_Dep,
@@ -22,3 +41,5 @@ def sendMessage(
             conversationId=conversation_id, userId=user.id,content=content
         )
     )
+
+
