@@ -27,6 +27,7 @@ class MessageRepository:
                 Message.conversation_id == conversationId,
                 Conversation.user_id == userId
             )
+            .order_by(Message.created_at.asc())
         )
         return _this.db.execute(stmt).scalars().all()
         
