@@ -1,9 +1,10 @@
 
 from typing import Annotated
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer, OAuth2PasswordBearer
 import jwt
+from openai import AsyncOpenAI
 from sqlalchemy.orm import Session
 from starlette import status
 
@@ -30,3 +31,8 @@ def get_current_user(credentials: Annotated[HTTPAuthorizationCredentials, Depend
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
+
+def get_openai_client(request: Request):
+    return request.app.state.openai
+
+OpenAI_Dep = Annotated[AsyncOpenAI,Depends(get_openai_client)]

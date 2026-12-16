@@ -17,9 +17,11 @@ class Configuration(BaseSettings):
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str
     JWT_EXPORES_DAYS: int
-
     JWT_TOKEN_EXPORES_SEC: int
 
+    OPENAI_MODEL: str
+    OPENAI_API_KEY: str
+    OPENAI_API_BASE_URL: str
 
     model_config = SettingsConfigDict(
         env_file = ".env",

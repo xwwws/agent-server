@@ -35,6 +35,7 @@ class Message(BaseDB):
     id: Mapped[str] = mapped_column(String(36), default=new_uuid, primary_key=True, comment="主键ID")
     conversation_id: Mapped[str] = mapped_column(ForeignKey("conversations.id", ondelete="CASCADE"), index=True)
     content:Mapped[str] = mapped_column(TEXT)
+    role: Mapped[str] = mapped_column(String(32), nullable=False, comment="消息角色")
     metadata_json: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     
