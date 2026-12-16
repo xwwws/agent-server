@@ -1,5 +1,7 @@
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from starlette import status
 
 from app.db.entities import Conversation
 
@@ -21,3 +23,12 @@ class ConversationRepository:
         _this.db.commit()
         _this.db.refresh(conversation)
         return conversation
+
+    def del_conversation(_this, userId: str, conversationId: str):
+        conversation = _this.db.get(Conversation, conversationId)
+        if conversation is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="未查询到该会话")
+        if conversation.user_id == userId:
+            _this.db.delete(conversation)
+            _this.db.commit()
+        return True
