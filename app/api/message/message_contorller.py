@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Annotated
 
 from fastapi import APIRouter, Query
 
@@ -13,8 +13,8 @@ router = APIRouter(prefix="/message", tags=["消息"])
 def sendMessage(
     user: CurrentUser,
     db: DB_Dep,
-    conversation_id: Optional[str] = Query(None, description="可选会话ID"),
-    content: str = Query(str, description="消息内容"),
+    content: Annotated[str, Query(description="消息内容")],
+    conversation_id: Annotated[str | None, Query(description="消息内容")] = None,
 ):
 
     return success(

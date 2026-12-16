@@ -9,13 +9,13 @@ class ConversationRepository:
         _this.db = db
 
     def list_for_user(_this, userId: str):
-        return _this.db.scalars(
+        return list(_this.db.scalars(
             select(Conversation)
-            .where(Conversation.id == userId)
+            .where(Conversation.user_id == userId)
             .order_by(Conversation.created_at.desc())
-        )
+        ))
 
-    def inset_conversation(_this, userId: str, title: str = "xinhuihua"):
+    def inset_conversation(_this, userId: str, title: str = "新的会话"):
         conversation = Conversation(user_id=userId, title=title)
         _this.db.add(conversation)
         _this.db.commit()
