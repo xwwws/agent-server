@@ -7,6 +7,7 @@ from app.api.conversation.conversation_service import ConversationService
 from app.api.message.message_repository import MessageRepository
 from app.api.message.message_schema import MessageResponse
 from app.core.config import config
+from app.db.entities import Message
 
 
 class MessageService:
@@ -23,8 +24,9 @@ class MessageService:
         userId: str,
         conversationId: str | None,
         content: str,
-        openai: AsyncOpenAI,
-    ) -> MessageResponse:
+        openai: AsyncOpenAI | None,
+        
+    ) -> MessageResponse | Message:
         # 判断是否有会话 没有会话创建会话
         if conversationId is None:
             conversationId = _this.conversationService.createConversation(userId).id
@@ -32,6 +34,9 @@ class MessageService:
         user_msg = _this.messageRepository.insetMessage(
             conversationId=conversationId, content=content, role="user"
         )
+        if openai is None:
+            return user_msg
+        
         # 将用户会话发送给llm   拿到llm 返回的数据
         llm_res: ChatCompletion = await openai.chat.completions.create(
             model=config.OPENAI_MODEL, messages=[{"role": "user", "content": content}]

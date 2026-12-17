@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.core.openai_config import create_openai
+from app.core.openai_config import create_async_openai
 from app.core.redis import close_redis, init_redis
 
 from app.core.database import BaseDB, engine
@@ -19,7 +19,7 @@ from app.common.exceptions import register_exception_handlers
 async def lifespan(app: FastAPI):
     # 应用启动
     await init_redis()
-    app.state.openai = await create_openai()
+    app.state.openai = await create_async_openai()
     yield
     # 应用关闭
     await close_redis()

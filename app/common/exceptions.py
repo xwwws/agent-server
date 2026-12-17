@@ -5,7 +5,7 @@
 - ``BusinessError``          业务主动抛出，HTTP 状态与 code 一致（如 400 / 401 / 404 / 429）
 - ``StarletteHTTPException`` 框架或依赖抛的 HTTPException（401、403、404、405…）
 - ``RequestValidationError`` 请求参数校验失败，返回 422
-- ``Exception``              兜底，返回 500，细节只记日志、不返回给客户端
+- ``Exception``              兜底，返回 500，msg 带异常类型与信息（便于本地排查）
 """
 
 import logging
@@ -76,4 +76,21 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, exc: Exception):
         logger.exception("未处理的异常 %s %s", request.method, request.url.path)
-        return _error_response(500, "服务器内部错误", None)
+        # 把具体异常信息放进 msg，前端才能看到真正的报错原因
+        detail = str(exc) or repr(exc)
+        msg = f"{type(exc).__name__}: {detail}"
+        # ResponseValidationError 等带 errors() 的，把字段级错误也一并返回
+        errors = getattr(exc, "errors", None)
+        data = None
+        if callable(errors):
+            try:
+                data = [
+                    {
+                        "field": ".".join(str(p) for p in e.get("loc", []) if p != "body"),
+                        "msg": e.get("msg", ""),
+                    }
+                    for e in errors()
+                ]
+            except Exception:
+                data = None
+        return _error_response(500, msg, data)

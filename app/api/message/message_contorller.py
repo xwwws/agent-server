@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Query
+from fastapi.responses import StreamingResponse
 from openai.types.chat import ChatCompletion
 from app.api.deps import CurrentUser, DB_Dep, OpenAI_Dep
 from app.common.response import ApiResponse, success
@@ -42,3 +43,4 @@ async def sendMessage(
             openai=openai,
         )
     )
+
