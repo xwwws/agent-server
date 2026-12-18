@@ -10,7 +10,7 @@ from app.common.exceptions import BusinessError
 from app.core.config import config
 from app.core.openai_config import create_openai_client
 from .chat_schema import StreamChatContent, StreamResTypeEnum, streamResType
-
+from openai.types.chat import ChatCompletionAssistantMessageParam, ChatCompletionMessageParam, ChatCompletionUserMessageParam
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 
@@ -23,13 +23,14 @@ def streamChat(db: DB_Dep, user: CurrentUser, chatData: StreamChatContent):
 
         if not chatData.content or not chatData.content.strip():
             raise BusinessError("content 不能为空", code=400)
-
+        chatService = ChatService(db)
+        isNewConv = False
         # 没带会话 id 就先建会话；带了的直接用
         if chatData.conversationId is None:
-            chatData.conversationId = (
-                ConversationService(db).createConversation(user.id).id
-            )
-        chatService = ChatService(db)
+            chatData.conversationId = chatService.createConversation(
+                userId=user.id, title="新的会话"
+            ).id
+            isNewConv = True
 
         # 1. 用户消息落库 + 首帧把会话 id 告诉前端（新会话必须靠这个拿到 id）
         chatService.createMessage(
@@ -45,14 +46,25 @@ def streamChat(db: DB_Dep, user: CurrentUser, chatData: StreamChatContent):
                 "conversationId": chatData.conversationId,
             }
         )
-
+        message_his = []
+        messages:list[ChatCompletionMessageParam] = [
+            {"role": "system", "content": "你是一个有帮助的中文 AI 助手。"},
+        ]
+        if not isNewConv:
+            message_his = chatService.messages_of_conversation(
+                conversationId=chatData.conversationId,
+                userId=user.id
+            )
+        for item in message_his:
+            if item.role == "user":
+                messages.append(ChatCompletionUserMessageParam(role="user", content=item.content))
+            elif item.role == "assistant":
+                messages.append(ChatCompletionAssistantMessageParam(role="assistant", content=item.content))
+        
         # 2. 调模型拿流，逐块吐增量
         stream = create_openai_client().chat.completions.create(
             model=config.OPENAI_MODEL,
-            messages=[
-                {"role": "system", "content": "你是一个有帮助的中文 AI 助手。"},
-                {"role": "user", "content": chatData.content},
-            ],
+            messages=messages,
             stream=True,
             temperature=0.4,
         )
