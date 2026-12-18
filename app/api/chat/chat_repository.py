@@ -53,8 +53,8 @@ class ChatRepository:
                 Conversation.user_id == userId,
                 Conversation.id == conversationId,
             )
-            .order_by(Conversation.created_at.asc())
+            .order_by(Message.created_at.desc())
             .limit(100)
             .offset(0)
         )
-        return self.db.execute(stmt).scalars().all()
+        return list(reversed(self.db.execute(stmt).scalars().all()))

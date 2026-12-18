@@ -36,12 +36,10 @@ class ChatService:
             isNewConv = True
         # 1. 用户消息落库 + 首帧把会话 id 告诉前端（新会话必须靠这个拿到 id）
         self.chatRepository.createMessage(
-            userId=self.userId,
             role="user",
             conversationId=chatData.conversationId,
             content=chatData.content,
         )
-
         yield sse(
             {
                 "type": streamResType[StreamResTypeEnum.MESSAGE_DOWN_DB],
@@ -49,21 +47,19 @@ class ChatService:
                 "conversationId": chatData.conversationId,
             }
         )
-        message_his = []
         messages: list[ChatCompletionMessageParam] = [
             {"role": "system", "content": "你是一个有帮助的中文 AI 助手。"},
         ]
-        if not isNewConv:
-            message_his = self.chatRepository.messages_of_conversation(
-                conversationId=chatData.conversationId,
-                userId=self.userId
-            )
+        message_his = self.chatRepository.messages_of_conversation(
+            conversationId=chatData.conversationId,
+            userId=self.userId
+        )
         for item in message_his:
             if item.role == "user":
                 messages.append(ChatCompletionUserMessageParam(role="user", content=item.content))
             elif item.role == "assistant":
                 messages.append(ChatCompletionAssistantMessageParam(role="assistant", content=item.content))
-        
+
         # 2. 调模型拿流，逐块吐增量
         stream = create_openai_client().chat.completions.create(
             model=config.OPENAI_MODEL,
@@ -87,7 +83,6 @@ class ChatService:
         # 3. AI 回复整段落库，末帧返回落库后的消息（序列化成 dict）
         answer = "".join(answer_parts)
         message = self.chatRepository.createMessage(
-            userId=self.userId,
             role="assistant",
             conversationId=chatData.conversationId,
             content=answer,
