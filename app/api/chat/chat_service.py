@@ -5,7 +5,8 @@ from openai import AsyncOpenAI
 from sqlalchemy.orm import Session
 from app.api.chat.chat_repository import ChatRepository
 from app.api.chat.chat_schema import StreamChatContent, StreamResTypeEnum, streamResType
-from app.api.llm import llm_service
+from app.api.conversation.conversation_schema import ConversationResponse
+from app.api.llm.llm_service import llm_service
 from app.api.message.message_schema import MessageResponse
 from app.common.exceptions import BusinessError
 from openai.types.chat import (
@@ -15,7 +16,6 @@ from openai.types.chat import (
 )
 
 from app.core.config import config
-from app.core.openai_config import create_openai_client
 
 
 class ChatService:
@@ -33,11 +33,11 @@ class ChatService:
         # 没带会话 id 就先建会话；带了的直接用
         if chatData.conversationId is None:
             conv_title = await llm_service(openai=self.openai).generate_conv_title(chatData.content)
-            if not conv_title:
-                pass
-            chatData.conversationId = self.chatRepository.createConversation(
-                userId=self.userId, title="conv_title"
-            ).id
+            
+            conv = self.chatRepository.createConversation(
+                userId=self.userId, title=conv_title or "新的会话"
+            )
+            chatData.conversationId = conv.id
 
         # 1. 用户消息落库 + 首帧把会话 id 告诉前端（新会话必须靠这个拿到 id）
         self.chatRepository.createMessage(
@@ -49,7 +49,7 @@ class ChatService:
             {
                 "type": streamResType[StreamResTypeEnum.MESSAGE_DOWN_DB],
                 "description": StreamResTypeEnum.MESSAGE_DOWN_DB,
-                "conversationId": chatData.conversationId,
+                "conversationInfo": ConversationResponse.model_validate(conv).model_dump(mode="json")
             }
         )
         messages: list[ChatCompletionMessageParam] = [
@@ -65,15 +65,17 @@ class ChatService:
             elif item.role == "assistant":
                 messages.append(ChatCompletionAssistantMessageParam(role="assistant", content=item.content))
 
-        # 2. 调模型拿流，逐块吐增量
-        stream = create_openai_client().chat.completions.create(
+        # 2. 调模型拿流，逐块吐增量（注入的是 AsyncOpenAI，必须 await 创建流再 async for）
+        stream = await self.openai.chat.completions.create(
             model=config.OPENAI_MODEL,
             messages=messages,
             stream=True,
             temperature=0.4,
         )
         answer_parts: list[str] = []
-        for chunk in stream:
+        async for chunk in stream:
+            if not chunk.choices:
+                continue
             text = chunk.choices[0].delta.content or ""
             if text:
                 answer_parts.append(text)
@@ -102,9 +104,13 @@ class ChatService:
         )
 
     async def streamChat(self, chatData: StreamChatContent):
+        # 参数校验放在建流之前，才能正常返回 400 而不是流中途断掉
+        if not chatData.content or not chatData.content.strip():
+            raise BusinessError("content 不能为空", code=400)
 
+        # _generate 是异步生成器：直接交对象给 StreamingResponse，不能 await
         return StreamingResponse(
-            await self._generate(chatData),
+            self._generate(chatData),
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )

@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 class StreamChatContent(BaseModel):
     content: str
-    conversationId: str | None
+    conversationId: str | None = None
 
     model_config=ConfigDict(from_attributes= True)
 
