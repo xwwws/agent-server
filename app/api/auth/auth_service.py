@@ -13,9 +13,9 @@ from pydantic import EmailStr
 
 
 # 生成短信验证码
-def _generateOTP(lenth: int = 6) -> str:
+def _generateOTP(length: int = 6) -> str:
     # 生成6位随机验证码
-    otpCode = f"{random.randint(0, 999999):06d}"
+    otpCode = f"{random.randint(0, 999999):0{length}d}"
     return otpCode
 
 

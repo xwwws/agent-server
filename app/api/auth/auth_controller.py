@@ -3,11 +3,11 @@ from fastapi import APIRouter, Query
 from pydantic import EmailStr
 from app.api.deps import CurrentUser, DB_Dep
 from app.common.response import ApiResponse, success
-from .auth_service import (
+from app.api.auth.auth_service import (
     sendOTPCode,
     handleLogin,
 )
-from .auth_dto import UserResponse, LoginRequest, LoginResponse, OTPCodeRequest
+from app.api.auth.auth_dto import UserResponse, LoginRequest, LoginResponse, OTPCodeRequest
 from typing import Annotated
 
 router = APIRouter(prefix="/auth", tags=["认证"])

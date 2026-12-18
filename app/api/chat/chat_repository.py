@@ -25,7 +25,6 @@ class ChatRepository:
 
     def createMessage(
         self,
-        userId: str,
         role: str,
         conversationId: str,
         content: str,
