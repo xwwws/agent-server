@@ -27,8 +27,8 @@ class ChatService:
         self.openai = openai
 
     async def _generate(self, chatData: StreamChatContent):
-        def sse(payload: dict,event: str = "message") -> str:
-            return f"event: {event}\n\ndata:{json.dumps(payload, ensure_ascii=False)}\n\n"
+        def sse(payload: dict) -> str:
+            return f"data:{json.dumps(payload, ensure_ascii=False)}\n\n"
 
         if not chatData.content or not chatData.content.strip():
             raise BusinessError("content 不能为空", code=400)
@@ -58,7 +58,7 @@ class ChatService:
             "conversationInfo": ConversationResponse.model_validate(conv).model_dump(mode="json")
         }
         yield sse(
-            first_result, event="conv_title"
+            first_result
         )
         messages: list[ChatCompletionMessageParam] = [
             {"role": "system", "content": "你是一个有帮助的中文 AI 助手。"},
@@ -92,8 +92,7 @@ class ChatService:
                         "type": streamResType[StreamResTypeEnum.MESSAGE_DELTA],
                         "description": StreamResTypeEnum.MESSAGE_DELTA,
                         "delta": text,
-                    },
-                    event= "sdfsdfsdfsdfsdfsdfsdf"
+                    }
                 )
 
         # 3. AI 回复整段落库，末帧返回落库后的消息（序列化成 dict）
@@ -109,8 +108,7 @@ class ChatService:
                 "type": streamResType[StreamResTypeEnum.MODEL_DOWN_DB],
                 "description": StreamResTypeEnum.MODEL_DOWN_DB,
                 "message": MessageResponse.model_validate(message).model_dump(mode="json"),
-            },
-            event="rtyurtyurtyu"
+            }
         )
 
     async def streamChat(self, chatData: StreamChatContent):
