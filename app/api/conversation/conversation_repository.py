@@ -32,3 +32,13 @@ class ConversationRepository:
             _this.db.delete(conversation)
             _this.db.commit()
         return True
+
+    def update_conversation_title(self, conversation_id: str, title: str):
+        conv = self.db.get(Conversation,conversation_id)
+        if not conv:
+            return None
+        conv.title = title
+        self.db.commit()
+        self.db.refresh(conv)
+        return conv
+        

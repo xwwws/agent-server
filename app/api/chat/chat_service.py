@@ -1,9 +1,11 @@
 import json
 
 from fastapi.responses import StreamingResponse
+from openai import AsyncOpenAI
 from sqlalchemy.orm import Session
 from app.api.chat.chat_repository import ChatRepository
 from app.api.chat.chat_schema import StreamChatContent, StreamResTypeEnum, streamResType
+from app.api.llm import llm_service
 from app.api.message.message_schema import MessageResponse
 from app.common.exceptions import BusinessError
 from openai.types.chat import (
@@ -17,23 +19,26 @@ from app.core.openai_config import create_openai_client
 
 
 class ChatService:
-    def __init__(self, db: Session, userId: str) -> None:
+    def __init__(self, db: Session, userId: str, openai: AsyncOpenAI) -> None:
         self.chatRepository = ChatRepository(db)
         self.userId = userId
+        self.openai = openai
 
-    def _generate(self, chatData: StreamChatContent):
+    async def _generate(self, chatData: StreamChatContent):
         def sse(payload: dict) -> str:
             return f"data:{json.dumps(payload, ensure_ascii=False)}\n\n"
 
         if not chatData.content or not chatData.content.strip():
             raise BusinessError("content 不能为空", code=400)
-        isNewConv = False
         # 没带会话 id 就先建会话；带了的直接用
         if chatData.conversationId is None:
+            conv_title = await llm_service(openai=self.openai).generate_conv_title(chatData.content)
+            if not conv_title:
+                pass
             chatData.conversationId = self.chatRepository.createConversation(
-                userId=self.userId, title="新的会话"
+                userId=self.userId, title="conv_title"
             ).id
-            isNewConv = True
+
         # 1. 用户消息落库 + 首帧把会话 id 告诉前端（新会话必须靠这个拿到 id）
         self.chatRepository.createMessage(
             role="user",
@@ -96,10 +101,10 @@ class ChatService:
             }
         )
 
-    def streamChat(self, chatData: StreamChatContent):
+    async def streamChat(self, chatData: StreamChatContent):
 
         return StreamingResponse(
-            self._generate(chatData),
+            await self._generate(chatData),
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )

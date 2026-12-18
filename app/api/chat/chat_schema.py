@@ -17,9 +17,12 @@ class StreamResTypeEnum(StrEnum):
     MESSAGE_DELTA = "增量消息"
     """模型回复消息落库"""
     MODEL_DOWN_DB = "模型回复消息落库"
+    """会话标题落库"""
+    CONVERSATION_TITLE_DOWN_DB = "会话标题落库"
 
 streamResType: dict[StreamResTypeEnum, str] = {
     StreamResTypeEnum.MESSAGE_DOWN_DB: "message_down_DB",
     StreamResTypeEnum.MESSAGE_DELTA: "delta",
-    StreamResTypeEnum.MODEL_DOWN_DB: "model_down_db"
+    StreamResTypeEnum.MODEL_DOWN_DB: "model_down_db",
+    StreamResTypeEnum.CONVERSATION_TITLE_DOWN_DB: "conversation_title_down_db"
 }
