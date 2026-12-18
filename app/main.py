@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
     yield
     # 应用关闭
     await close_redis()
-    await app.state.openai()
+    await app.state.openai.close()
 app = FastAPI(lifespan = lifespan)
 
 # 全局异常处理：所有异常统一返回 {code, msg, data}
