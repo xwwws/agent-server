@@ -41,4 +41,11 @@ class ConversationRepository:
         self.db.commit()
         self.db.refresh(conv)
         return conv
+    def get_conversation_by_id_and_user_id(self, conversation_id: str, user_id: str):
+        conv = self.db.execute(
+            select(Conversation)
+            .where(Conversation.id == conversation_id, Conversation.user_id == user_id)
+        ).scalar_one()
+        return  conv
+
         
