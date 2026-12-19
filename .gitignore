@@ -20,3 +20,4 @@ __pycache__/
 # 镜像导出文件
 *.tar
 *.tar.gz
+.env
