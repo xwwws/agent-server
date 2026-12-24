@@ -12,7 +12,7 @@ router = APIRouter(prefix="/message", tags=["消息"])
 
 
 @router.get(
-    "", summary="获取会话所有消息", response_model=ApiResponse[list[MessageResponse]]
+    "", summary="获取会话所有消息", response_model=ApiResponse[list[MessageResponse]],
 )
 def getConversationMessages(
     db: DB_Dep,
@@ -21,8 +21,8 @@ def getConversationMessages(
 ):
     return success(
         MessageService(db).getMessagesByConversationId(
-            userId=user.id, conversationId=conversationId
-        )
+            userId=user.id, conversationId=conversationId,
+        ),
     )
 
 
@@ -41,6 +41,5 @@ async def sendMessage(
             userId=user.id,
             content=content,
             openai=openai,
-        )
+        ),
     )
-

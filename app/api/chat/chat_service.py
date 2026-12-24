@@ -4,7 +4,7 @@ from fastapi.responses import StreamingResponse
 from openai import AsyncOpenAI
 from sqlalchemy.orm import Session
 from app.api.chat.chat_repository import ChatRepository
-from app.api.chat.chat_schema import StreamChatContent, StreamResTypeEnum, streamResType
+from app.api.chat.chat_schema import StreamChatContent, StreamResTypeEnum
 from app.api.conversation.conversation_repository import ConversationRepository
 from app.api.conversation.conversation_schema import ConversationResponse
 from app.api.llm.llm_service import llm_service
@@ -17,6 +17,7 @@ from openai.types.chat import (
 )
 
 from app.core.config import config
+from app.tools.tool_json import tools
 
 
 class ChatService:
@@ -53,8 +54,7 @@ class ChatService:
             content=chatData.content,
         )
         first_result = {
-            "type": streamResType[StreamResTypeEnum.MESSAGE_DOWN_DB],
-            "description": StreamResTypeEnum.MESSAGE_DOWN_DB,
+            "type": StreamResTypeEnum.MESSAGE_DOWN_DB,
             "conversationInfo": ConversationResponse.model_validate(conv).model_dump(mode="json")
         }
         yield sse(
@@ -79,19 +79,23 @@ class ChatService:
             messages=messages,
             stream=True,
             temperature=0.4,
+            tools=tools,
         )
         answer_parts: list[str] = []
         async for chunk in stream:
+
             if not chunk.choices:
                 continue
+            # 思考过程
+            if getattr(chunk.choices[0].delta, "reasoning_content", None):
+                yield sse({"type": StreamResTypeEnum.REASONING, "data": chunk.choices[0].delta})
             text = chunk.choices[0].delta.content or ""
             if text:
                 answer_parts.append(text)
                 yield sse(
                     {
-                        "type": streamResType[StreamResTypeEnum.MESSAGE_DELTA],
-                        "description": StreamResTypeEnum.MESSAGE_DELTA,
-                        "delta": text,
+                        "type": StreamResTypeEnum.MESSAGE_DELTA,
+                        "data": text,
                     }
                 )
 
@@ -103,11 +107,14 @@ class ChatService:
             content=answer,
             metadata_json={"model": config.OPENAI_MODEL},
         )
+        yield sse({
+            "type": StreamResTypeEnum.MESSAGE_DELTA,
+            "data": answer,
+        })
         yield sse(
             {
-                "type": streamResType[StreamResTypeEnum.MODEL_DOWN_DB],
-                "description": StreamResTypeEnum.MODEL_DOWN_DB,
-                "message": MessageResponse.model_validate(message).model_dump(mode="json"),
+                "type": StreamResTypeEnum.MODEL_DOWN_DB,
+                "data": MessageResponse.model_validate(message).model_dump(mode="json"),
             }
         )
 

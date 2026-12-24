@@ -26,10 +26,3 @@ def delConversation(
 ):
     return success(ConversationService(db).delConversation(conversationId=conversationId, userId=user.id))    
 
-# 不允许用户创建会话  发送消息没有会话的话自动创建新会话
-# 
-# @router.post("", summary="创建新会话", response_model=ApiResponse[ConversationResponse])
-# def createNewConversation(db: deps.DB_Dep, user: deps.CurrentUser):
-#     return success(ConversationService(db).createConversation(userId=user.id))
-
-

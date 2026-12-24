@@ -1,4 +1,4 @@
-from enum import StrEnum
+from enum import Enum
 
 from pydantic import BaseModel, ConfigDict
 
@@ -10,19 +10,14 @@ class StreamChatContent(BaseModel):
     model_config=ConfigDict(from_attributes= True)
 
 
-class StreamResTypeEnum(StrEnum):
+class StreamResTypeEnum(Enum):
     """用户消息落库"""
-    MESSAGE_DOWN_DB = "用户消息落库"
+    MESSAGE_DOWN_DB = "message_down_DB"
     """增量消息"""
-    MESSAGE_DELTA = "增量消息"
+    MESSAGE_DELTA = "message_delta"
     """模型回复消息落库"""
-    MODEL_DOWN_DB = "模型回复消息落库"
+    MODEL_DOWN_DB = "model_down_db"
     """会话标题落库"""
-    CONVERSATION_TITLE_DOWN_DB = "会话标题落库"
-
-streamResType: dict[StreamResTypeEnum, str] = {
-    StreamResTypeEnum.MESSAGE_DOWN_DB: "message_down_DB",
-    StreamResTypeEnum.MESSAGE_DELTA: "delta",
-    StreamResTypeEnum.MODEL_DOWN_DB: "model_down_db",
-    StreamResTypeEnum.CONVERSATION_TITLE_DOWN_DB: "conversation_title_down_db"
-}
+    CONVERSATION_TITLE_DOWN_DB = "conversation_title_down_db"
+    """思考过程"""
+    REASONING = "reasoning"
