@@ -21,3 +21,7 @@ class StreamResTypeEnum(str, Enum):
     CONVERSATION_TITLE_DOWN_DB = "conversation_title_down_db"
     """思考过程"""
     REASONING = "reasoning"
+    """模型请求调用工具"""
+    TOOL_CALL = "tool_call"
+    """工具执行结果"""
+    TOOL_RESULT = "tool_result"

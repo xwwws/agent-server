@@ -23,6 +23,8 @@ class Configuration(BaseSettings):
     OPENAI_API_KEY: str
     OPENAI_API_BASE_URL: str
 
+    AGENT_MAX_LOOP: int
+
     model_config = SettingsConfigDict(
         env_file = ".env",
         env_file_encoding = "utf-8",
