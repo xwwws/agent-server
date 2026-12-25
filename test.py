@@ -1,24 +1,12 @@
-from time import sleep
+import asyncio
 
 
+async def my_stream_generator() :
+    for index in range(100):
+        await asyncio.sleep(1)
+        yield f"{index}"
 
-def fn() :
-    for idx in [1,2,3]:
-        sleep(1)
-        yield idx
-    sleep(1)
-
-
-def user_next():
-    gen = fn()
-    for value in gen:
-        print(value)
-
-
-def main() :
-    print("=====start======")
-    user_next()
-    print("======end=======")
-
-if __name__ == "__main__":
-    main()
+async def main():
+    async for item in my_stream_generator():
+        print(item)
+asyncio.run(main())
