@@ -10,7 +10,7 @@ class StreamChatContent(BaseModel):
     model_config=ConfigDict(from_attributes= True)
 
 
-class StreamResTypeEnum(Enum):
+class StreamResTypeEnum(str, Enum):
     """用户消息落库"""
     MESSAGE_DOWN_DB = "message_down_DB"
     """增量消息"""

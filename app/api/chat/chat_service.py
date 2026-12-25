@@ -83,12 +83,14 @@ class ChatService:
         )
         answer_parts: list[str] = []
         async for chunk in stream:
-
             if not chunk.choices:
                 continue
-            # 思考过程
-            if getattr(chunk.choices[0].delta, "reasoning_content", None):
-                yield sse({"type": StreamResTypeEnum.REASONING, "data": chunk.choices[0].delta})
+            # 返回思考过程
+            if getattr(chunk.choices[0].delta, "reasoning", None):
+                yield sse({
+                    "type": StreamResTypeEnum.REASONING,
+                    "data": chunk.choices[0].delta.reasoning,
+                })
             text = chunk.choices[0].delta.content or ""
             if text:
                 answer_parts.append(text)
@@ -107,10 +109,6 @@ class ChatService:
             content=answer,
             metadata_json={"model": config.OPENAI_MODEL},
         )
-        yield sse({
-            "type": StreamResTypeEnum.MESSAGE_DELTA,
-            "data": answer,
-        })
         yield sse(
             {
                 "type": StreamResTypeEnum.MODEL_DOWN_DB,
