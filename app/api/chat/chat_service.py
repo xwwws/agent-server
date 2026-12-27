@@ -32,8 +32,9 @@ class ChatService:
         self.openai = openai
 
     async def _generate(self, chatData: StreamChatContent):
-        def sse(payload: dict) -> str:
-            return f"data:{json.dumps(payload, ensure_ascii=False)}\n\n"
+        def sse(event: StreamResTypeEnum, data: Any = None) -> str:
+            """标准 SSE 帧：事件名放在 event 行，数据本体 JSON 序列化后放在 data 行"""
+            return f"event: {event.value}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
         if not chatData.content or not chatData.content.strip():
             raise BusinessError("content 不能为空", code=400)
@@ -61,12 +62,8 @@ class ChatService:
             content=chatData.content,
         )
         yield sse(
-            {
-                "type": StreamResTypeEnum.MESSAGE_DOWN_DB,
-                "conversationInfo": ConversationResponse.model_validate(
-                    conv
-                ).model_dump(mode="json"),
-            }
+            StreamResTypeEnum.MESSAGE_DOWN_DB,
+            ConversationResponse.model_validate(conv).model_dump(mode="json"),
         )
 
         messages: list[ChatCompletionMessageParam] = [
@@ -115,18 +112,14 @@ class ChatService:
                     delta, "reasoning", None
                 )
                 if reasoning:
-                    yield sse(
-                        {"type": StreamResTypeEnum.REASONING, "data": reasoning}
-                    )
+                    yield sse(StreamResTypeEnum.REASONING, reasoning)
 
                 # 回答文本增量
                 text = delta.content or ""
                 if text:
                     round_text_parts.append(text)
                     answer_parts.append(text)
-                    yield sse(
-                        {"type": StreamResTypeEnum.MESSAGE_DELTA, "data": text}
-                    )
+                    yield sse(StreamResTypeEnum.MESSAGE_DELTA, text)
 
                 # 收集函数调用分片
                 for tool_call in getattr(delta, "tool_calls", None) or []:
@@ -177,25 +170,21 @@ class ChatService:
             # 逐个执行工具，结果以 role="tool" 回填上下文
             for call in ordered_calls:
                 yield sse(
+                    StreamResTypeEnum.TOOL_CALL,
                     {
-                        "type": StreamResTypeEnum.TOOL_CALL,
-                        "data": {
-                            "id": call["id"],
-                            "name": call["name"],
-                            "arguments": call["arguments"],
-                        },
-                    }
+                        "id": call["id"],
+                        "name": call["name"],
+                        "arguments": call["arguments"],
+                    },
                 )
                 result = await self.use_tools(call["name"], call["arguments"])
                 yield sse(
+                    StreamResTypeEnum.TOOL_RESULT,
                     {
-                        "type": StreamResTypeEnum.TOOL_RESULT,
-                        "data": {
-                            "id": call["id"],
-                            "name": call["name"],
-                            "result": result,
-                        },
-                    }
+                        "id": call["id"],
+                        "name": call["name"],
+                        "result": result,
+                    },
                 )
                 messages.append(
                     ChatCompletionToolMessageParam(
@@ -214,12 +203,8 @@ class ChatService:
             metadata_json={"model": config.OPENAI_MODEL},
         )
         yield sse(
-            {
-                "type": StreamResTypeEnum.MODEL_DOWN_DB,
-                "data": MessageResponse.model_validate(message).model_dump(
-                    mode="json"
-                ),
-            }
+            StreamResTypeEnum.MODEL_DOWN_DB,
+            MessageResponse.model_validate(message).model_dump(mode="json"),
         )
 
     async def streamChat(self, chatData: StreamChatContent):
