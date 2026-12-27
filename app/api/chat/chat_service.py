@@ -222,28 +222,4 @@ class ChatService:
         )
 
     async def use_tools(self, tool_name: str, arguments: str | None) -> str:
-        """按名字执行工具：模型给的 arguments 是 JSON 字符串，工具可同步也可 async。
-        出错不抛异常，而是把错误文本作为工具结果回给模型，让它自己修正或解释。"""
-        function = TOOL_REGISTRY.get(tool_name)
-        if function is None:
-            return f"工具不存在：{tool_name}"
-
-        try:
-            kwargs: Any = (
-                json.loads(arguments) if arguments and arguments.strip() else {}
-            )
-            if not isinstance(kwargs, dict):
-                raise ValueError("工具参数必须是 JSON 对象")
-        except (json.JSONDecodeError, ValueError) as exc:
-            return f"工具参数解析失败：{exc}"
-
-        try:
-            result = function(**kwargs)
-            if inspect.isawaitable(result):
-                result = await result
-        except Exception as exc:  # noqa: BLE001 工具内部异常要交还给模型
-            return f"工具执行失败：{exc}"
-
-        if isinstance(result, str):
-            return result
-        return json.dumps(result, ensure_ascii=False, default=str)
+        pass
