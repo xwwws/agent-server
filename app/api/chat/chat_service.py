@@ -20,14 +20,16 @@ from app.api.llm.llm_service import llm_service
 from app.api.message.message_schema import MessageResponse
 from app.common.exceptions import BusinessError
 from app.core.config import config
-from app.tools.tool_json import tools
-from app.tools.tools import TOOL_REGISTRY
+from app.tools.registry import ToolRegistry
 
 
 class ChatService:
-    def __init__(self, db: Session, userId: str, openai: AsyncOpenAI) -> None:
+    def __init__(
+        self, db: Session, userId: str, openai: AsyncOpenAI, tool_registry: ToolRegistry
+    ) -> None:
         self.chatRepository = ChatRepository(db)
         self.conversationRepository = ConversationRepository(db)
+        self.tool_registry = tool_registry
         self.userId = userId
         self.openai = openai
 
@@ -35,7 +37,7 @@ class ChatService:
         def sse(event: StreamResTypeEnum, data: Any = None) -> str:
             """标准 SSE 帧：事件名放在 event 行，数据本体 JSON 序列化后放在 data 行"""
             return f"event: {event.value}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-
+        tools = self.tool_registry.get_openai_tools()
         if not chatData.content or not chatData.content.strip():
             raise BusinessError("content 不能为空", code=400)
 

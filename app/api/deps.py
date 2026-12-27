@@ -11,6 +11,7 @@ from starlette import status
 from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.db.entities import User
+from app.tools.registry import ToolRegistry
 
 
 # oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
@@ -38,3 +39,7 @@ def get_async_openai_client(request: Request) -> AsyncOpenAI:
 OpenAI_Dep = Annotated[AsyncOpenAI,Depends(get_async_openai_client)]
 
 
+def get_tool_registry(request: Request) -> ToolRegistry:
+    return request.app.state.tool_registry
+
+ToolRegistry_Dep = Annotated[ToolRegistry, Depends(get_tool_registry)]
